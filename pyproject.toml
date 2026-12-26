@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "likhsaaf"
+version = "0.1.0"
+description = "AI ko humari wali typing samjhao — zero-dependency Roman Urdu/Hinglish guard for LLMs: normalize messy spelling, shield negations, wrap prompts."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+keywords = ["roman-urdu", "hinglish", "urdu", "llm", "prompt", "nlp", "code-mixing"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.scripts]
+likhsaaf = "likhsaaf.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/realhassanabbasi/likhsaaf"
+
+[tool.setuptools]
+packages = ["likhsaaf"]
+
+[tool.setuptools.package-data]
+likhsaaf = ["data/*.json"]
