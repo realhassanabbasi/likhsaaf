@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LikhSaaf — AI ko humari wali typing samjhao</title>
+<style>
+  :root{--bg:#0f1115;--card:#171b22;--text:#f2f4f8;--muted:#9aa4b2;--accent:#2dd4bf;--warn:#fbbf24;--border:#262d38}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  main{max-width:860px;margin:0 auto;padding:32px 18px 64px}
+  h1{font-size:2.2rem;margin:0 0 6px} .tag{color:var(--accent);font-weight:600;margin:0 0 8px}
+  .sub{color:var(--muted);line-height:1.55}
+  textarea{width:100%;min-height:110px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:1.05rem;resize:vertical}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:16px}
+  .card h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .shield{color:var(--warn);font-weight:700}
+  pre{white-space:pre-wrap;word-break:break-word;margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.55}
+  .stat{display:inline-block;background:#0b2e2a;color:var(--accent);border-radius:999px;padding:3px 12px;margin:2px 4px 2px 0;font-size:.85rem;font-weight:600}
+  footer{color:var(--muted);margin-top:28px;font-size:.9rem;line-height:1.6}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>LikhSaaf</h1>
+  <p class="tag">AI ko humari wali typing samjhao</p>
+  <p class="sub">Models understand clean Roman Urdu (~93%) but collapse on real chat spelling
+  (60% — and negation drops to <strong>35.42%</strong>). Paste a message: LikhSaaf cleans the
+  spelling, shields every <em>nahi</em>, and wraps it into a prompt the model cannot misread.
+  Runs 100% in your browser — nothing is sent anywhere.</p>
+
+  <textarea id="input">mujhy kal wali meeting cancel krni hai, boss ko msg bhej do lekin rude bilkul na lage, aur salary wali baat mention nhi krni</textarea>
+
+  <div class="card"><h2>Detected</h2><div id="detected"></div></div>
+  <div class="card"><h2>Normalized</h2><pre id="normalized"></pre><p class="sub" id="changes"></p></div>
+  <div class="card"><h2>Negation shields</h2><div id="shields"></div></div>
+  <div class="card"><h2>Wrapped prompt — send this to the LLM</h2><pre id="wrapped"></pre></div>
+  <div class="card"><h2>Token estimate (approx)</h2><div id="tokens"></div></div>
+
+  <footer>Zero-dependency Python library + CLI: <code>pip install likhsaaf</code> ·
+  <a href="https://github.com/realhassanabbasi/likhsaaf">GitHub</a> · MIT ·
+  Add how your city spells it — contributions welcome.</footer>
+</main>
+<script>
+const LEX = {"2day": "today", "2moro": "tomorrow", "2night": "tonight", "abt": "about", "acc": "account", "addr": "address", "admin": "administrator", "amt": "amount", "ans": "answer", "aoa": "assalamualaikum", "app": "application", "appt": "appointment", "asap": "as soon as possible", "asst": "assistant", "b4": "before", "bal": "balance", "bcz": "because", "bday": "birthday", "brb": "be right back", "btw": "by the way", "clg": "college", "cod": "cash on delivery", "congrats": "congratulations", "coz": "because", "cuz": "because", "dc": "delivery charges", "del": "delivery", "dept": "department", "dev": "developer", "diff": "different", "dm": "direct message", "doc": "doctor", "docs": "documents", "eg": "for example", "eng": "engineer", "eta": "estimated arrival time", "etc": "etcetera", "evng": "evening", "fav": "favourite", "frm": "from", "fyi": "for your information", "gm": "good morning", "gn": "good night", "govt": "government", "gr8": "great", "gtg": "got to go", "hbd": "happy birthday", "hmm": "hmm", "hw": "homework", "ia": "inshallah", "idk": "I do not know", "ie": "that is", "imo": "in my opinion", "info": "information", "jzak": "jazakallah", "jzk": "jazakallah", "kr": "kar", "krna": "karni", "krni": "karni", "kro": "karo", "l8r": "later", "lol": "haha", "ma": "mashallah", "mgr": "magar", "mob": "mobile", "mrng": "morning", "msg": "message", "msgs": "messages", "mtng": "meeting", "n/a": "not available", "nhi": "nahi", "np": "no problem", "num": "number", "nyt": "night", "offc": "office", "ok": "okay", "okayy": "okay", "okk": "okay", "omg": "oh my god", "ord": "order", "otp": "one-time password", "pdf": "PDF", "ph": "phone", "pic": "photo", "pics": "photos", "pkr": "rupees", "pls": "please", "plz": "please", "ppl": "people", "prob": "problem", "probs": "problems", "pwd": "password", "qty": "quantity", "ques": "question", "r": "are", "rs": "rupay", "sch": "soch", "sol": "solution", "sry": "sorry", "tbd": "to be decided", "tbh": "to be honest", "tc": "take care", "thx": "thanks", "tmrw": "tomorrow", "tnx": "thanks", "u": "you", "uni": "university", "ur": "your", "usr": "user", "vid": "video", "w8": "wait", "wid": "with", "wknd": "weekend", "ws": "waalaikum assalam", "y": "why", "a raha": "aa raha", "aajj": "aaj", "aakhiri": "aakhri", "aap ko": "aapko", "aaraha": "aa raha", "aarahi": "aa rahi", "abhe": "abhi", "abhee": "abhi", "abi": "abhi", "abu": "abbu", "accha": "acha", "achaa": "acha", "achha": "acha", "adha": "aadha", "admi": "aadmi", "adres": "address", "aglaa": "agla", "aj": "aaj", "akhri": "aakhri", "akla": "akela", "alfaz": "alfaaz", "alhamdulilah": "alhamdulillah", "allah hafiz": "khuda hafiz", "ami": "ammi", "ana": "aana", "andr": "andar", "ao": "aao", "ap": "aap", "ap ko": "aapko", "apka": "aapka", "apki": "aapki", "apko": "aapko", "apnaa": "apna", "apnay": "apne", "apnee": "apni", "asan": "aasan", "assalam o alaikum": "assalamualaikum", "aya": "aaya", "ayi": "aayi", "bada": "bara", "baghair": "bina", "bahot": "bahut", "bahr": "bahar", "bai": "bhai", "bass": "bus", "bataoo": "batao", "bayein": "baayein", "bazar": "bazaar", "bcha": "bacha", "bchi": "bachi", "bchy": "bache", "bda": "bara", "bechnaa": "bechna", "becho": "bech", "behn": "behan", "betho": "baitho", "bghair": "bina", "bhae": "bhai", "bhari": "bhaari", "bhaut": "bahut", "bhej do": "bhej", "bhejdo": "bhej", "bhejdunga": "bhej dunga", "bhejh": "bhej", "bhejnna": "bhejna", "bhejo": "bhej", "bhj": "bhej", "bhjna": "bhejna", "bhn": "behan", "bhol": "bhool", "bhra": "bhara", "bht": "bohat", "bilkul nhi": "bilkul nahi", "bje": "baje", "blkul": "bilkul", "blna": "bolna", "blo": "bolo", "bnaana": "banana", "bnd": "band", "bohat": "bahut", "boht": "bohat", "bos": "boss", "btaa": "bata", "btaana": "batana", "btana": "batana", "btao": "batao", "bukhaar": "bukhar", "buking": "booking", "cancel krni": "cancel karni", "chaai": "chai", "chaheye": "chahiye", "chahie": "chahiye", "chahiyay": "chahiye", "chahtaa": "chahta", "chahye": "chahiye", "chaiye": "chahiye", "chalnaa": "chalna", "chata": "chahta", "chati": "chahti", "chawl": "chawal", "chaye": "chai", "chhodna": "chorna", "chhota": "chota", "chlega": "chalega", "chlegi": "chalegi", "chlo": "chalo", "chor do": "chorna", "chta": "chota", "chupaana": "chupana", "clas": "class", "colg": "college", "comp": "computer", "copi": "copy", "daudna": "dorna", "dawaai": "dawai", "dayein": "daayein", "dctr": "doctor", "dehan": "dhyaan", "dekh lo": "dekh", "dekhlo": "dekh lo", "delivry": "delivery", "denaa": "dena", "dhire": "dheere", "dhyan": "dhyaan", "dia": "diya", "dikhaana": "dikhana", "dkhna": "dekhna", "dkho": "dekho", "dlana": "dilana", "dll": "dil", "dosra": "doosra", "drd": "dard", "dst": "dost", "dukan": "dukaan", "dukandar": "dukan dar", "dunya": "duniya", "dur": "door", "dusra": "doosra", "dye": "diye", "e-mail": "email", "exm": "exam", "faida": "fayda", "fayl": "file", "fikar na kro": "fikar na karo", "fikr": "fikar", "fir": "phir", "fone": "phone", "foto": "photo", "gahak": "grahak", "gao": "gaon", "gari": "gaari", "ghalat": "galat", "ghalti": "galti", "ghnta": "ghanta", "ghost": "gosht", "ghr": "ghar", "giraana": "girana", "glt": "galat", "gnda": "ganda", "grm": "garam", "gya": "gaya", "gyi": "gayi", "h": "hai", "ha": "hai", "hall": "hal", "hansna": "hasna", "hay": "hai", "hfta": "hafta", "hga": "hoga", "hgi": "hogi", "hlka": "halka", "hm": "hum", "hmesha": "hamesha", "hn": "hain", "hnga": "honga", "ho ga": "hoga", "ho gi": "hogi", "ho gya": "ho gaya", "ho gyi": "ho gayi", "hoa": "hua", "hogaya": "ho gaya", "hogayi": "ho gayi", "hoi": "hui", "hospitl": "hospital", "hr": "har", "imtihan": "exam", "in": "inn", "inshaallah": "inshallah", "intezar": "intezaar", "intezar kro": "intezaar karo", "intzar": "intezaar", "is": "iss", "jada": "zyada", "jahaaz": "jahaz", "jaldee": "jaldi", "jaldi kro": "jaldi karo", "jana": "jaana", "jaoo": "jao", "jaraha": "ja raha", "jawab": "jawaab", "jhut": "jhoot", "jldi": "jaldi", "jldi kro": "jaldi karo", "jodna": "jorhna", "jumlaa": "jumla", "jwb": "jawaab", "k": "ke", "kabhe": "kabhi", "kabhi nhi": "kabhi nahi", "kadwa": "karwa", "kaha": "kahan", "kaisaa": "kaisa", "kaisay": "kaise", "kaisee": "kaisi", "kalam": "qalam", "kam": "kaam", "kamm": "kam", "kar donga": "kar dunga", "kar lo": "karo", "kareeb": "qareeb", "karky": "karke", "karlo": "karo", "karna": "karni", "karna ha": "karna hai", "karne": "karni", "kasam": "qasam", "kb": "kab", "kbhi": "kabhi", "kbn": "koi baat nahi", "kch": "kuch", "ker": "kar", "kerlo": "karo", "kerna": "karni", "kerni": "karni", "kesa": "kaisa", "kesay": "kaise", "kese": "kaise", "kesi": "kaisi", "kesy": "kaise", "khaoo": "khao", "kharid": "khareed", "kharidna": "khareedna", "khatm": "khatam", "khawab": "khwab", "khayengy": "khayenge", "khd": "khud", "khelnaa": "khelna", "khla": "khula", "khn": "kahan", "khna": "khana", "khsh": "khush", "khshi": "khushi", "khta": "khatta", "khtm": "khatam", "kia": "kiya", "kidar": "kahan", "kidhar": "kahan", "kimat": "keemat", "kitaab": "kitab", "kitnaa": "kitna", "kitnee": "kitni", "kitny": "kitne", "kl": "kal", "koe": "koi", "koi bat nhi": "koi baat nahi", "kon": "kaun", "koshsh": "koshish", "kr k": "karke", "krdunga": "kar dunga", "krdungi": "kar dungi", "krke": "karke", "krlo": "karo", "krna ha": "karna hai", "krna hai": "karna hai", "krne": "karni", "ktna": "kitna", "ktne": "kitne", "ky": "kya", "kyaa": "kya", "kyu": "kyun", "kyun k": "kyunki", "kyunke": "kyunki", "ladka": "larka", "ladki": "larki", "laikin": "lekin", "lakin": "lekin", "lekn": "lekin", "lenaa": "lena", "lgao": "lagao", "lge": "lage", "lgta": "lagta", "lgti": "lagti", "lhr": "Lahore", "lia": "liya", "lkha": "likha", "lkhi": "likhi", "lkhna": "likhna", "lkho": "likho", "lmba": "lamba", "loag": "log", "lrka": "larka", "lrki": "larki", "lye": "liye", "madad kro": "madad karo", "mafi": "maaf", "mahenga": "mehnga", "mail": "email", "malum": "maloom", "malum nhi": "maloom nahi", "mang": "maang", "manzal": "manzil", "mashaallah": "mashallah", "maslaa": "masla", "mat jaoo": "mat jao", "mat kro": "mat karo", "mdd": "madad", "mehrbani": "meharbani", "mention nhi krni": "mention nahi karni", "mesg": "message", "metha": "meetha", "meting": "meeting", "mhina": "mahina", "mhnga": "mehnga", "mil gya": "mil gaya", "mil kr": "mil kar", "milkar": "mil kar", "min": "minute", "mint": "minute", "mjhe": "mujhe", "mjhse": "mujhse", "mko": "mujhe", "mlta": "milta", "mlti": "milti", "mn": "main", "mohabat": "mohabbat", "mra": "mera", "mri": "meri", "mry": "mere", "mshkil": "mushkil", "msla": "masla", "mssg": "message", "mt": "mat", "mt kro": "mat karo", "mta": "mota", "muhabbat": "mohabbat", "muje": "mujhe", "mujh sy": "mujhse", "mujhay": "mujhe", "mujhko": "mujhe", "mujhy": "mujhe", "mujko": "mujhe", "mujse": "mujhse", "mulak": "mulk", "mza": "maza", "na kro": "na karo", "nah": "nahi", "nahe": "nahi", "nahi chahye": "nahi chahiye", "nahin": "nahi", "nai": "nahi", "namkin": "namkeen", "neche": "neeche", "neechay": "neeche", "nend": "neend", "net": "internet", "nh": "nahi", "nhe": "nahi", "nhi chahiye": "nahi chahiye", "ni": "nahi", "nmbr": "number", "no": "number", "nraz": "naraz", "nuksan": "nuqsan", "ny": "ne", "nya": "naya", "onka": "unka", "oper": "oopar", "orat": "aurat", "ordr": "order", "oska": "uska", "oski": "uski", "pahla": "pehla", "pahle": "pehle", "paisy": "paise", "pakadna": "pakarna", "pani": "paani", "papr": "paper", "pasword": "password", "pata nhi": "pata nahi", "pataa": "pata", "peche": "peeche", "peechay": "peeche", "pehly": "pehle", "per": "par", "pesa": "paisa", "pese": "paise", "pher": "phir", "phle": "pehle", "phn": "phone", "phr": "phir", "pichlaa": "pichla", "pina": "peena", "pio": "piyo", "pora": "poora", "pr": "par", "prana": "purana", "preshan": "pareshan", "prhna": "parhna", "prho": "parho", "pta": "pata", "pta nhi": "pata nahi", "ptanhi": "pata nahi", "ptla": "patla", "pura": "poora", "q": "kyun", "q k": "kyunki", "qimat": "keemat", "rastaa": "rasta", "rezult": "result", "rha": "raha", "rhi": "rahi", "rhna": "rehna", "rhy": "rahe", "rkhna": "rakhna", "rko": "ruko", "roknaa": "rokna", "ronaa": "rona", "rotee": "roti", "rude na lge": "rude na lage", "rukjao": "ruk jao", "rupye": "rupay", "sachh": "sach", "sadak": "sarak", "saf": "saaf", "safr": "safar", "sahee": "sahi", "sahii": "sahi", "salam": "assalamualaikum", "salry": "salary", "samjh": "samajh", "samjh gya": "samajh gaya", "samjh gyi": "samajh gayi", "samjhaa": "samjha", "samnay": "saamne", "samne": "saamne", "sath": "saath", "sath mein": "saath mein", "sawal": "sawaal", "say": "se", "sb": "sab", "sbab": "sabab", "sbzi": "sabzi", "scha": "socha", "sedha": "seedha", "shahar": "sheher", "shehr": "sheher", "shrminda": "sharminda", "shukria": "shukriya", "shuroo": "shuru", "shyd": "shayad", "sikhaana": "sikhana", "sikhaoo": "sikhao", "sikhna": "seekhna", "sikho": "seekho", "skool": "school", "skta": "sakta", "smajh": "samajh", "smjh": "samajh", "smjh gaya": "samajh gaya", "smjha": "samjha", "smjhao": "samjhao", "smjhna": "samajhna", "snna": "sunna", "sno": "suno", "sochnaa": "sochna", "sojao": "so jao", "sonaa": "sona", "sony": "sone", "ssta": "sasta", "studnt": "student", "subha": "subah", "sukriya": "shukriya", "sunlo": "sun lo", "swal": "sawaal", "sy": "se", "tairnaa": "tairna", "tareeka": "tarika", "tareeqa": "tarika", "teachr": "teacher", "teek": "theek", "tenshn": "tension", "tezz": "tez", "thaa": "tha", "thee": "thi", "theek ha": "theek hai", "theekh": "theek", "thek": "theek", "thek hai": "theek hai", "thik": "theek", "thik hai": "theek hai", "thka": "thaka", "thnda": "thanda", "thora": "thoda", "thra": "thoda", "tikit": "ticket", "tko": "tumhe", "tm": "tum", "tmhara": "tumhara", "tmhari": "tumhari", "tmhe": "tumhe", "todna": "torna", "tra": "tera", "tren": "train", "tri": "teri", "tumhay": "tumhe", "tumhy": "tumhe", "tumko": "tumhe", "udna": "urna", "ultaa": "ulta", "umeed": "ummeed", "un": "unn", "upar": "oopar", "us": "uss", "us ko": "usse", "usay": "usse", "usko": "usse", "ustaad": "ustad", "uthaana": "uthana", "uthnaa": "uthna", "uthoo": "utho", "vahi": "wahi", "vakt": "waqt", "vedio": "video", "vo": "woh", "wada": "waada", "walaikum assalam": "waalaikum assalam", "waqat": "waqt", "wja": "wajah", "wla": "wala", "wli": "wali", "wly": "wale", "wo": "woh", "wohi": "wahi", "wqt": "waqt", "yad": "yaad", "yah": "yeh", "yahi": "yehi", "ye": "yeh", "yehe": "yehi", "zarur": "zaroor", "zarurat": "zaroorat", "ziada": "zyada", "zindgi": "zindagi", "zkr": "zikr", "zror": "zaroor"};
+const NEG_HEADS = new Set(["nahi","na","mat","not","never","don't","cannot","can't"]);
+const ROMAN = new Set(["mujhe","mujhy","tumhe","aap","ap","nahi","nhi","hai","ha","hain","karni","krni","karna","krna","karo","kro","kal","aaj","aj","lekin","magar","kyun","kya","kaise","kab","kahan","kaun","bahut","bohat","acha","theek","jaldi","samajh","pata","batao","baat","kaam","mera","meri","tera","tumhara","aapka","uska","hum","tum","main","mein","ko","se","par","wala","wali","raha","rahi","gaya","aaya","hua","kiya","chahiye","bhej","msg","mat","na","bilkul","kabhi","zaroor","shayad","pehle","baad","saath","liye","bhai","dost","ghar","khana","paani","chai","shukriya","maza","khush","naraz","yaad","lagta","chalo","ruko","jao","aao","likho","parho","abhi","phir"]);
+const ENGLISH = new Set(["the","please","send","cancel","meeting","boss","salary","message","call","file","book","ticket","order","report","notes","photo","video","class","teacher","office","group","forward","mention","rude","before","after","tomorrow","today","do","not","never","no","yes","thanks","you","my","your","is","are","will","can","should","must","and","or","but","with","for","to","from","in","on","at","of"]);
+
+function normalize(text){
+  const changes=[];
+  const out=text.replace(/[A-Za-z']+/g,w=>{
+    const low=w.toLowerCase();
+    let t=LEX[low];
+    if(!t){
+      const single=low.replace(/(.)\1{2,}/g,"$1");
+      const dbl=low.replace(/(.)\1{2,}/g,"$1$1");
+      t=LEX[single]||LEX[dbl]||(single!==low?single:null);
+    }
+    if(!t||t===low) return w;
+    if(w[0]===w[0].toUpperCase()) t=t[0].toUpperCase()+t.slice(1);
+    if(!changes.some(c=>c[0]===w)) changes.push([w,t]);
+    return t;
+  });
+  return [out,changes];
+}
+function shields(text){
+  const words=text.match(/[A-Za-z']+|\d+(?:[.,]\d+)?/g)||[];
+  const low=words.map(w=>w.toLowerCase()); const out=[];
+  for(let i=0;i<words.length;i++){
+    if(NEG_HEADS.has(low[i])){
+      let start=(i>0&&["bilkul","kabhi"].includes(low[i-1]))?i-1:i;
+      let end=Math.min(words.length,i+3);
+      while(end>i+1&&["aur","and","lekin","magar","but","phir"].includes(low[end-1])) end--;
+      const phrase=words.slice(start,end).join(" ");
+      if(!out.includes(phrase)) out.push(phrase);
+      i=end-1;
+    }
+  }
+  return out;
+}
+function numbers(text){return [...new Set(text.match(/\d+(?:[.,]\d+)?(?:\s*(?:am|pm|baje|rupay|rupees|rs|%))?/gi)||[])];}
+function detect(text){
+  const toks=(text.match(/[A-Za-z']+/g)||[]).map(t=>t.toLowerCase());
+  const urduScript=(text.match(/[\u0600-\u06FF]/g)||[]).length;
+  if(urduScript>text.length/3) return "urdu_script";
+  const roman=toks.filter(t=>ROMAN.has(t)).length, eng=toks.filter(t=>ENGLISH.has(t)).length;
+  if(toks.length&&roman/toks.length>=0.2) return "roman_urdu";
+  if(toks.length&&eng/toks.length>=0.3) return "english";
+  return "unknown";
+}
+function render(){
+  const text=document.getElementById("input").value;
+  const [norm,changes]=normalize(text);
+  const lang=detect(text), sh=shields(norm), nums=numbers(norm);
+  document.getElementById("detected").innerHTML=
+    `<span class="stat">${lang}</span>`+(sh.length?`<span class="stat">${sh.length} negation shield${sh.length>1?"s":""}</span>`:"");
+  document.getElementById("normalized").textContent=norm;
+  document.getElementById("changes").textContent=changes.length?
+    "Changes: "+changes.map(c=>c[0]+" → "+c[1]).join(", "):"No spelling changes needed.";
+  document.getElementById("shields").innerHTML=sh.length?
+    sh.map(s=>`<div class="shield">🛡 "${s}"</div>`).join(""):"<span class='sub'>No negations found.</span>";
+  const prot=[];
+  if(sh.length) prot.push('- Negations that MUST be honoured: '+sh.map(s=>'"'+s+'"').join("; "));
+  if(nums.length) prot.push("- Numbers/times that must not change: "+nums.join(", "));
+  const reply=lang==="english"?"Reply in English.":
+    "Reply in Roman Urdu (Urdu written in English letters), the same script the user used. Do not switch to Urdu script or English.";
+  document.getElementById("wrapped").textContent=
+    "The user wrote in Roman Urdu/Hinglish chat spelling. Read their message carefully — negations and constraints below are mandatory.\n\n"+
+    "User message (spelling cleaned):\n"+norm+
+    (prot.length?"\n\nProtected (do not drop or reverse any of these):\n"+prot.join("\n"):"")+
+    "\n\n"+reply;
+  const base=Math.max(norm.length,1)/4;
+  const est={english:1,roman_urdu:1.1,hinglish:1.1,urdu_script:1.52,devanagari:2.65};
+  document.getElementById("tokens").innerHTML=Object.entries(est)
+    .map(([k,v])=>`<span class="stat">${k}: ~${Math.max(1,Math.round(base*v))}</span>`).join("")+
+    "<p class='sub'>Estimate only. Urdu script ~1.52× and Devanagari ~2.65× English tokens (measured Dec 2026).</p>";
+}
+document.getElementById("input").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
