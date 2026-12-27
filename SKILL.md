@@ -23,7 +23,7 @@ From source: `pip install .` in the repo root.
 ```bash
 likhsaaf check "mujhy kal meeting cancel krni hai, salary mention nhi krni"
 likhsaaf wrap  "mujhy kal meeting cancel krni hai, salary mention nhi krni"
-likhsaaf bench   # 330/330 dataset forms preserve negations+numbers
+likhsaaf bench   # check protected negation counts and numbers on 330 forms
 ```
 
 ```python

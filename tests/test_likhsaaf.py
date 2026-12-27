@@ -114,9 +114,9 @@ class TestDatasetBench(unittest.TestCase):
                 wrapped = wrap(row[form]).lower()
                 if row["negations"]:
                     # Abbreviated forms paraphrase mat -> nahi; what must
-                    # survive is a shielded negation, not the same head word.
+                    # survive is each occurrence, including repeated phrases.
                     self.assertGreaterEqual(
-                        len(analyze(row[form])["shield"]["negations"]), 1,
+                        len(analyze(row[form])["shield"]["negations"]), len(row["negations"]),
                         f"intent {row['id']} {form}")
                 for num in row["numbers"]:
                     self.assertIn(num, wrapped,

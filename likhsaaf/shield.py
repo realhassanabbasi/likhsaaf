@@ -6,22 +6,61 @@ the (normalized) text into a protected list the wrapper repeats verbatim.
 """
 import re
 
-NEGATIONS = {"nahi", "na", "mat", "kabhi", "bilkul", "no", "not", "never",
-             "don't", "dont", "cannot", "can't", "cant", "without", "baghair"}
-# Strong negation heads that start a shield phrase.
-NEG_HEADS = {"nahi", "na", "mat", "not", "never", "don't", "dont", "cannot",
-             "can't", "cant"}
-NUMBER = re.compile(r"\d+(?:[.,]\d+)?(?:\s*(?:am|pm|baje|rupay|rupees|rs|%))?",
+from .normalize import _lexicon
+
+NEG_HEADS = {
+    "nahi", "na", "mat", "bina", "baghair", "without", "no", "not", "never",
+    "don't", "dont", "cannot", "can't", "cant", "won't", "wouldn't", "shouldn't",
+    "isn't", "wasn't", "aren't", "didn't", "doesn't", "couldn't", "mustn't",
+}
+INTENSIFIERS = {"bilkul", "kabhi"}
+CONNECTORS = {"aur", "and", "lekin", "magar", "but", "phir", "ya", "or"}
+WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*|\d+(?:[.,]\d+)*")
+BREAK = re.compile(r"[,;:!?،۔.\n]")
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*(?:[ \t]*(?:(?:am|pm|baje|rupay|rupees|rs)\b|%))?",
                     re.IGNORECASE)
 DATE_WORDS = {"kal", "aaj", "abhi", "subah", "shaam", "raat", "tomorrow",
               "today", "tonight", "monday", "tuesday", "wednesday", "thursday",
               "friday", "saturday", "sunday", "jumma", "hafta", "mahina"}
 CONSTRAINT_HEADS = {"lekin", "magar", "but", "however", "sirf", "only"}
-TOKEN = re.compile(r"[A-Za-z']+|\d+(?:[.,]\d+)?|[^\sA-Za-z'\d]")
 
 
 def _words(text):
-    return re.findall(r"[A-Za-z']+|\d+(?:[.,]\d+)?", text or "")
+    return WORD.findall(text or "")
+
+
+def _negations(text):
+    # Keep offsets to avoid swallowing the next clause or an adjacent head.
+    tokens = list(WORD.finditer(text))
+    lex = _lexicon()
+    words = [t.group().lower().replace("’", "'") for t in tokens]
+    heads = [w in NEG_HEADS or lex.get(w) in NEG_HEADS for w in words]
+    phrases = []
+
+    def separated(i):
+        return BREAK.search(text, tokens[i - 1].end(), tokens[i].start())
+
+    for i, head in enumerate(heads):
+        if not head:
+            continue
+        if words[i] == "mat" and i and words[i - 1] in {"yoga", "floor", "door", "bath"}:
+            continue
+        if words[i] == "no" and i + 1 < len(words) and words[i + 1].isdigit() and i and (
+                words[i - 1] in {"order", "roll", "room", "invoice", "ticket", "serial"}):
+            continue
+        start = i
+        if i and words[i - 1] in INTENSIFIERS and not separated(i):
+            start -= 1
+        end = i + 1
+        while end < min(len(tokens), i + 3):
+            if heads[end] or words[end] in CONNECTORS or separated(end):
+                break
+            if words[end] in INTENSIFIERS and end + 1 < len(tokens) and heads[end + 1]:
+                break
+            end += 1
+        # Two identical imperatives in separate clauses are two occurrences.
+        phrases.append(" ".join(t.group() for t in tokens[start:end]))
+    return phrases
 
 
 def shield(text):
@@ -34,26 +73,7 @@ def shield(text):
     word when preceded by "bilkul/kabhi" (e.g. "bilkul na lage").
     """
     words = _words(text)
-    low = [w.lower() for w in words]
-    negations = []
-    i = 0
-    while i < len(words):
-        if low[i] in NEG_HEADS:
-            start = i
-            if i > 0 and low[i - 1] in ("bilkul", "kabhi"):
-                start = i - 1
-            end = min(len(words), i + 3)
-            # Cap at 2 words after the head; stop before conjunctions so
-            # "na lage, aur ..." shields as "na lage", not "na lage aur".
-            while end > i + 1 and low[end - 1] in ("aur", "and", "lekin",
-                                                   "magar", "but", "phir"):
-                end -= 1
-            phrase = " ".join(words[start:end])
-            if phrase.lower() not in [p.lower() for p in negations]:
-                negations.append(phrase)
-            i = end
-        else:
-            i += 1
+    negations = _negations(text or "")
 
     numbers = []
     for m in NUMBER.finditer(text or ""):
@@ -72,6 +92,8 @@ def shield(text):
         toks = _words(sent)
         for idx, tok in enumerate(toks):
             if not tok[:1].isupper() or tok.lower() in DATE_WORDS:
+                continue
+            if tok.lower() in NEG_HEADS or _lexicon().get(tok.lower()) in NEG_HEADS:
                 continue
             if idx == 0 and tok.lower() in OPENERS:
                 continue

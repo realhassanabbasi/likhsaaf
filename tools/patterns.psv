@@ -1,0 +1,51 @@
+# domain|english|clean|natural|abbreviated|negations in the clean form
+study|explain the {x} lesson in easy words|{x} ka sabaq aasan alfaaz mein samjhao|{x} ka sabaq asan alfaz me samjha do|{x} ka sbq asan alfaz mn smjhao|
+study|revise {x} but do not skip the examples|{x} ki tayari karo lekin misaalein mat chhorna|{x} ki tyari kro magar examples na chorna|{x} revise kro lkn examples mt chorna|mat chhorna
+study|do not share the {x} answers or show the paper|{x} ke jawab mat batana aur paper mat dikhana|{x} k answers nahi batanay, paper b nai dikhana|{x} k ans mt btana, papr mt dkhana|mat batana;mat dikhana
+study|ask the teacher for the {x} syllabus|teacher se {x} ka syllabus maang lena|sir se {x} ka syllabus mang lena|sir sy {x} ka syllabus mang lo|
+study|do not forget to bring the {x} book|{x} ki kitaab laana mat bhoolna|{x} wali kitab lana na bhoolna|{x} ki kitab lana mt bholna|mat bhoolna
+travel|check the fare to {x}|{x} jaane ka kiraya maloom karo|{x} ka kiraya pata kr lena|{x} ka kiraya pta kro|
+travel|do not take the bus to {x}, take the train|{x} bus se mat jana, train se jana|{x} bus pe nai jana, train lena|{x} bus sy mt jana, tren lena|mat jana
+travel|do not cancel the trip to {x} or change the date|{x} ka safar na cancel karo na tareekh badlo|{x} ka trip cancel mat krna, date bhi nhi badalni|{x} trip cancel mt krna, date b nh badalna|na cancel karo;na tareekh badlo
+travel|find a room in {x} that is not expensive|{x} mein aisa kamra dhoondo jo mehnga na ho|{x} me room dekhna, mehnga nahi chahiye|{x} mn room dekho, mhnga nhi chahye|na ho
+travel|check when the last bus to {x} leaves|pata karo {x} ki aakhri bus kab niklegi|dekhna {x} ki last bus kab niklay gi|{x} ki last bus kb nikly gi pta kro|
+file|send the {x} by email only|{x} sirf email se bhejna|{x} bas email pe bhejna|{x} srf email sy bhjna|
+file|do not print the {x} or delete it|{x} print mat karna, delete bhi mat karna|{x} print nahi krna na hi delete krna|{x} print mt krna, delete b mt krna|mat karna;mat karna
+file|check whether the {x} arrived|dekhna {x} mila ya nahi|check krna {x} mil gaya k nai|{x} mila ya nhi dekhna|nahi
+file|do not send the {x} without permission|ijazat ke baghair {x} mat bhejna|bina poochay {x} nahi bhejna|ijazat k bghr {x} mt bhjna|baghair;mat bhejna
+file|keep a backup of the {x} before editing|{x} badalne se pehle backup rakh lena|{x} edit krne se pehle backup rakhna|{x} edit sy phle backup rkhna|
+food|keep some {x} for me|mere liye bhi {x} rakh dena|meray liye bhi {x} rakhna|mry lye {x} rkh dena|
+food|do not add extra salt to the {x}|{x} mein zyada namak mat daalna|{x} me namak zyada na dalna|{x} mn namak zyda mt dalna|mat daalna
+food|make {x} without onions|pyaaz ke baghair {x} banana|bina pyaz k {x} bana dena|pyaz k bghr {x} bna dena|baghair
+food|do not make the {x} spicy, the children will not eat it|{x} tez mat banana, bache nahi khayenge|{x} spicy na banana bachay nahi khayen ge|{x} spicy nhi, bchy nhi khayengy|mat banana;nahi khayenge
+food|ask how much the {x} costs|poochna {x} ki keemat kya hai|pata krna {x} kitne ka hai|{x} ka rate pta kro|
+home|clean the {x} before the guests arrive|mehmaan aane se pehle {x} saaf kar dena|mehmaan anay se pehlay {x} saf kr do|mehmaan sy phle {x} saf krdo|
+home|do not leave the {x} light on|{x} ki batti jalti mat chhorna|{x} ki light on nahi chorna|{x} ki light on mt chorna|mat chhorna
+home|check whether there is water in the {x}|dekhna {x} mein paani hai ya nahi|check karo {x} me pani hai k nai|{x} mn pani hy ya nh dekho|nahi
+home|do not leave tools or boxes in the {x}|{x} mein na auzaar rakhna na dabbe|{x} me tools mat rakhna aur dabbe bhi nahi|{x} mn tools mt rkhna, boxes b nhi|na auzaar rakhna;na dabbe
+home|send me a photo of the {x}|mujhe {x} ki tasveer bhej dena|mujhy {x} ki pic bhej dena|mjhy {x} ki pic bhj do|
+device|check the {x} settings|{x} ki settings dekh lena|{x} ki settings check krna|{x} settings check kro|
+device|do not reset the {x} without asking me|mujh se pooche baghair {x} reset mat karna|bina mujh se poochay {x} reset na krna|mjh sy pochy bghr {x} reset mt krna|baghair;mat karna
+device|tell me if the {x} is not working|agar {x} kaam nahi kar raha to bata dena|{x} chal nai raha ho to mujhe btana|{x} nh chal rha to bta dena|nahi kar raha
+device|do not turn the {x} off or unplug it|{x} band mat karna aur taar mat nikaalna|{x} off nahi krna, cable bhi nai nikalni|{x} bnd mt krna, taar mt nikalna|mat karna;mat nikaalna
+device|ask how long the {x} warranty lasts|poochna {x} ki warranty kab tak hai|pata krna {x} ki warranty kitni hai|{x} ki warranty kb tk hy pta kro|
+shopping|check the price of the {x} first|pehle {x} ki keemat dekh lena|pehlay {x} ka rate pata krna|phle {x} ka rate pta kro|
+shopping|do not buy a used {x}|istemal shuda {x} mat khareedna|second hand {x} nahi lena|used {x} mt lena|mat khareedna
+shopping|do not order the {x} if delivery is not free|agar delivery muft nahi hai to {x} order mat karna|delivery free nai hai to {x} order na krna|delivery free nhi to {x} order mt krna|nahi hai;mat karna
+shopping|ask if they have the {x} in blue|poochna neele rang mein {x} mil jayega|pata kro blue color me {x} milega|blue {x} milay ga pta kro|
+shopping|do not forget to get a receipt for the {x}|{x} ki raseed lena mat bhoolna|{x} ki receipt lena na bhoolna|{x} ki receipt lena mt bholna|mat bhoolna
+event|confirm the time of the {x}|{x} ka waqt pakka kar lena|{x} ka time confirm kr lena|{x} time confirm kro|
+event|do not be late for the {x}|{x} mein dair se mat aana|{x} me late na ana|{x} mn late mt ana|mat aana
+event|do not cancel the {x} or change the venue|{x} cancel mat karna, jagah bhi mat badalna|{x} cancel nahi krna aur venue bhi nai badalna|{x} cancel mt krna, venue mt badalna|mat karna;mat badalna
+event|find out who is coming to the {x}|pata karo {x} mein kaun aa raha hai|dekhna {x} me kon aa raha ha|{x} mn kon a rha hy pta kro|
+event|do not record the {x} without permission|ijazat ke bina {x} record mat karna|ijazat k baghair {x} record nahi krna|ijazat k bghr {x} record mt krna|bina;mat karna
+payments|check the due date for the {x} bill|{x} ke bill ki aakhri tareekh dekh lena|{x} k bill ki last date check krna|{x} bill ki last date dekho|
+payments|do not pay the {x} bill twice|{x} ka bill dobara mat bharna|{x} ka bill phir se nahi dena|{x} bill dobara mt dena|mat bharna
+payments|tell me if the {x} bill has not arrived|agar {x} ka bill nahi aaya to batana|{x} ka bill nai aya to bta dena|{x} bill nhi aya to btana|nahi aaya
+payments|do not pay the {x} bill or forward the receipt|{x} ka bill mat dena, raseed mat bhejna|{x} ka bill na bharna, receipt na bhejna|{x} bill mt dena, receipt mt bhjna|mat dena;mat bhejna
+payments|keep a copy of the {x} bill|{x} ke bill ki copy rakh lena|{x} k bill ki copy sambhal lena|{x} bill ki copy rkh lo|
+privacy|do not share the {x} with anyone|{x} kisi ko mat dena|{x} kisi se share nahi krna|{x} ksi ko mt dena|mat dena
+privacy|do not save or forward the {x}|{x} na save karna na forward karna|{x} save mat krna aur aage bhi na bhejna|{x} save mt krna, fwd mt krna|na save karna;na forward karna
+privacy|check who can see the {x}|dekhna {x} kis ko nazar aa raha hai|check krna {x} kon dekh sakta hai|{x} kon dekh skta hy dekho|
+privacy|do not post the {x} in the group without asking|bina pooche {x} group mein mat daalna|poochay baghair {x} group me nahi dalna|pochy bghr {x} grp mn mt dalna|bina;mat daalna
+privacy|remove the {x} from the public page|public page se {x} hata dena|public page se {x} remove kr do|public page sy {x} hta do|

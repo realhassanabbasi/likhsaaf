@@ -1,0 +1,6 @@
+include data/intents.jsonl
+include evaluation/challenge.tsv evaluation/score.py
+include tools/__init__.py tools/expand.py tools/patterns.psv
+include tests/test_*.py
+include evaluation/README.md
+include tools/smoke_wheel.py

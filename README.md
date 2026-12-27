@@ -7,7 +7,7 @@ Hundreds of millions of people prompt in Roman Urdu / Hinglish chat spelling —
 `mujhy`, `krni`, `nhi` — and models quietly drop the most important word in
 the sentence: **nahi** (not).
 
-A December 2026 evaluation of Roman Urdu understanding
+A separate December 2026 evaluation of LLM understanding
 ([roman-urdu-frontier-model-blindspot](https://huggingface.co/datasets/mahnoor26/roman-urdu-frontier-model-blindspot),
 30 intents × 4 variants) measured it:
 
@@ -19,7 +19,7 @@ A December 2026 evaluation of Roman Urdu understanding
 | Abbreviated Roman Urdu | 60.00% |
 | **Negation, abbreviated** | **35.42%** |
 
-Clean text is fine. Real typing is not. LikhSaaf is a zero-dependency Python
+These figures describe external models. LikhSaaf is a zero-dependency Python
 guard that sits between your users and your LLM:
 
 1. **Normalizes** messy spelling — `mujhy → mujhe`, `krni → karni`, `msg → message`
@@ -81,14 +81,27 @@ report["shield"]["numbers"]     # ['5000 rupay']
 CLI: `likhsaaf check|wrap "<text>" [--json] [--no-normalize]`,
 `likhsaaf bench` runs the preservation bench over the bundled dataset.
 
-## The dataset is the asset
+## Benchmark and data
 
-`data/intents.jsonl` ships 110 everyday chat intents × 4 forms
-(English / clean Roman / natural / abbreviated) with negation and number
-annotations. `likhsaaf bench` proves — deterministically, no model, no API —
-that negations and numbers survive wrapping in all 330 Roman forms.
-Abbreviated forms often paraphrase `mat` → `nahi`; what must survive is a
-shielded negation, and the bench checks exactly that.
+`likhsaaf bench` reads the installed copy of 110 intents from any directory.
+Each has English, clean Roman, natural and abbreviated forms. The benchmark
+checks 330 Roman forms. It requires one shield per annotated negation, including
+repetitions, and verifies that the protected block contains the shields and
+annotated numbers. A paraphrase such as `mat` → `nahi` can pass. A count check
+cannot establish meaning or predict how an LLM will answer.
+
+```bash
+likhsaaf bench
+likhsaaf bench --data /path/to/intents.jsonl
+```
+
+Exit codes are 0 for success, 1 for preservation failures and 2 for unusable
+data. Relative paths supplied to `--data` are resolved from the caller's directory.
+
+The source distribution includes a separate 100-message routing and negation
+check plus an optional generator for up to one million synthetic rows across
+10 domains. See [evaluation instructions](evaluation/README.md) for scope,
+limitations and commands. The large generated file stays out of the wheel.
 
 ## How is this different?
 
@@ -104,10 +117,11 @@ lexicon size. It owns the layer between the user and the model.
 
 ## Contributing — add how your city spells it
 
-The spelling lexicon (`likhsaaf/data/variants.json`, 550+ variants) is a
+The spelling lexicon (`likhsaaf/data/variants.json`, 800+ variants) is a
 community asset. Karachi, Lahore, Delhi, Lucknow, Dhaka diaspora — everyone
 types differently. **Good first issue:** add your city's spellings to
-`variants.json`, or a new intent to `data/intents.jsonl`, and run
+`variants.json`, or a new intent to `data/intents.jsonl`. After a dataset edit, copy
+that file to `likhsaaf/data/intents.jsonl` and run
 `python -m unittest discover -s tests`. Every contributor makes the guard
 smarter for the next user.
 

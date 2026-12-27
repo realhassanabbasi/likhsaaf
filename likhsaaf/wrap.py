@@ -4,6 +4,10 @@ from .normalize import normalize
 from .shield import shield
 from .tokens import estimate
 
+PROTECTED_HEADER = "Protected (do not drop or reverse any of these):"
+NEGATION_LABEL = "Negations that MUST be honoured: "
+NUMBER_LABEL = "Numbers/times that must not change: "
+
 REPLY_RULES = {
     "roman_urdu": "Reply in Roman Urdu (Urdu written in English letters), "
                   "the same script the user used. Do not switch to Urdu script or English.",
@@ -49,17 +53,17 @@ def wrap(text, do_normalize=True):
     ]
     protected = []
     if sh["negations"]:
-        protected.append("Negations that MUST be honoured: "
+        protected.append(NEGATION_LABEL
                          + "; ".join(f'"{n}"' for n in sh["negations"]))
     if sh["numbers"]:
-        protected.append("Numbers/times that must not change: "
+        protected.append(NUMBER_LABEL
                          + ", ".join(sh["numbers"]))
     if sh["names"]:
         protected.append("Names that must not change: " + ", ".join(sh["names"]))
     if sh["constraints"]:
         protected.append("Constraints: " + " | ".join(sh["constraints"]))
     if protected:
-        lines += ["", "Protected (do not drop or reverse any of these):"]
+        lines += ["", PROTECTED_HEADER]
         lines += [f"- {p}" for p in protected]
     lines += ["", REPLY_RULES.get(lang, REPLY_RULES["unknown"])]
     return "\n".join(lines)

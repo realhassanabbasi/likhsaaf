@@ -11,6 +11,6 @@ from .shield import shield
 from .tokens import estimate
 from .wrap import analyze, wrap
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["detect", "normalize", "shield", "estimate", "analyze", "wrap",
            "__version__"]

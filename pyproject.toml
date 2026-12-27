@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "likhsaaf"
-version = "0.1.0"
+version = "0.1.1"
 description = "AI ko humari wali typing samjhao — zero-dependency Roman Urdu/Hinglish guard for LLMs: normalize messy spelling, shield negations, wrap prompts."
 readme = "README.md"
 license = { text = "MIT" }
@@ -23,7 +23,7 @@ likhsaaf = "likhsaaf.cli:main"
 Homepage = "https://github.com/realhassanabbasi/likhsaaf"
 
 [tool.setuptools]
-packages = ["likhsaaf"]
+packages = ["likhsaaf", "likhsaaf.data"]
 
 [tool.setuptools.package-data]
-likhsaaf = ["data/*.json"]
+"likhsaaf.data" = ["*.json", "*.jsonl"]

@@ -1,10 +1,11 @@
 """LikhSaaf CLI: check / wrap / bench."""
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
-from .wrap import analyze, wrap
+from .wrap import NEGATION_LABEL, NUMBER_LABEL, PROTECTED_HEADER, analyze, wrap
 
 
 def _print_check(a):
@@ -31,28 +32,75 @@ def _print_check(a):
           + f"  -> cheapest: {a['tokens']['cheapest']}")
 
 
-def _bench(path):
-    rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
-    total = passed = 0
+DEFAULT_DATA = Path(__file__).resolve().parent / "data" / "intents.jsonl"
+FORMS = ("clean", "natural", "abbreviated")
+NUMERIC = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _preserved(row, form):
+    text = row[form]
+    sh = analyze(text)["shield"]
+    # Count occurrences, including repeated prohibitions. A paraphrase like
+    # "mat karna" -> "nahi karni" need not use the same words.
+    phrases = sh["negations"]
+    if len(phrases) < len(row["negations"]):
+        return False
+
+    # Check the rendered protection, not just the message echoed above it.
+    block = wrap(text).rpartition("\n" + PROTECTED_HEADER + "\n")[2]
+    lines = block.splitlines()
+    if phrases:
+        expected = NEGATION_LABEL + "; ".join(f'"{p}"' for p in phrases)
+        if "- " + expected not in lines:
+            return False
+    if row["numbers"]:
+        numbers = ", ".join(sh["numbers"])
+        if "- " + NUMBER_LABEL + numbers not in lines:
+            return False
+        values = set(NUMERIC.findall(numbers))
+        for number in row["numbers"]:
+            literal = str(number)
+            if NUMERIC.fullmatch(literal):
+                if literal not in values:
+                    return False
+            elif literal.lower() not in {n.lower() for n in sh["numbers"]}:
+                return False
+    return True
+
+
+def _bench(path=None):
+    path = DEFAULT_DATA if path is None else Path(path)
+    total = intents = passed = 0
     failures = []
-    for row in rows:
-        for form in ("clean", "natural", "abbreviated"):
-            total += 1
-            wrapped = wrap(row[form]).lower()
-            # Negation preserved = at least one shielded negation survives
-            # (abbreviated forms often paraphrase mat -> nahi).
-            from .wrap import analyze
-            ok = len(analyze(row[form])["shield"]["negations"]) >= 1 \
-                if row["negations"] else True
-            ok = ok and all(num in wrapped for num in row["numbers"])
-            if ok:
-                passed += 1
-            else:
-                failures.append((row["id"], form))
+    lineno = 0
+    try:
+        with path.open(encoding="utf-8") as stream:
+            for lineno, line in enumerate(stream, 1):
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                if not isinstance(row, dict) or "id" not in row:
+                    raise ValueError("expected an intent object with an id")
+                if not all(isinstance(row.get(k), list) for k in ("negations", "numbers")):
+                    raise ValueError("negations and numbers must be lists")
+                intents += 1
+                for form in FORMS:
+                    if not isinstance(row.get(form), str) or not row[form].strip():
+                        raise ValueError(f"missing or empty {form} text")
+                    total += 1
+                    if _preserved(row, form):
+                        passed += 1
+                    elif len(failures) < 20:
+                        failures.append((row["id"], form))
+        if not intents:
+            raise ValueError("empty dataset")
+    except (OSError, ValueError) as exc:
+        print(f"bench: {path}:{lineno}: {exc}", file=sys.stderr)
+        return 2
     print(f"Bench: {passed}/{total} forms preserve negations+numbers "
-          f"({len(rows)} intents x 3 Roman forms)")
+          f"({intents} intents x 3 Roman forms)")
     if failures:
-        print("Failures:", failures[:20])
+        print("Failures:", failures)
     return 0 if passed == total else 1
 
 
@@ -68,7 +116,7 @@ def main(argv=None):
         sp.add_argument("--no-normalize", action="store_true",
                         help="keep original spelling, shield only")
     bp = sub.add_parser("bench", help="run the intents preservation bench")
-    bp.add_argument("--data", default="data/intents.jsonl")
+    bp.add_argument("--data", type=Path, help="use a custom JSONL file instead of bundled intents")
     args = p.parse_args(argv)
 
     if args.cmd == "bench":
